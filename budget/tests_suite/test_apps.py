@@ -88,3 +88,12 @@ class AppConfigTests(TestCase):
         finally:
             # Restore original sys.argv
             sys.argv = original_argv 
+
+class ServingTests(TestCase):
+    def test_the_scheduler_runs_wherever_requests_are_served(self):
+        from budget.apps import serving
+        self.assertTrue(serving(['manage.py', 'runserver']))
+        self.assertTrue(serving(['/opt/render/project/.venv/bin/gunicorn', 'mysite.wsgi:application']))
+        self.assertFalse(serving(['manage.py', 'migrate']))
+        self.assertFalse(serving(['manage.py', 'test', 'budget']))
+        self.assertFalse(serving([]))

@@ -49,3 +49,21 @@ class CommandTests(TestCase):
         
         # Check error output
         self.assertIn('Error creating test user', err.getvalue()) 
+
+class PurgeCommandTests(TestCase):
+    def test_the_command_deletes_only_stale_unconfirmed_accounts(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        old = timezone.now() - timedelta(hours=49)
+        User.objects.create_user('stale', password='x', is_active=False, date_joined=old)
+        User.objects.create_user('fresh', password='x', is_active=False)
+        User.objects.create_user('confirmed', password='x', date_joined=old)
+        out = StringIO()
+        call_command('purge_unactivated_users', stdout=out)
+        self.assertIn('Purged 1 unactivated users.', out.getvalue())
+        self.assertEqual(sorted(User.objects.values_list('username', flat=True)), ['confirmed', 'fresh'])
+
+    def test_a_failed_purge_fails_the_command(self):
+        with patch('budget.tasks.User.objects.filter', side_effect=Exception('simulated DB failure')):
+            with self.assertRaises(CommandError):
+                call_command('purge_unactivated_users', stdout=StringIO())

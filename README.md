@@ -16,7 +16,7 @@ A three-person university project, written between 26 April and 3 May 2025. Of t
 - **Nikka:** page templates and styling under `budget/templates/main` and `budget/static`. That covers the home page design, login and register layout, sidebar, header and profile dropdown. It also covers dashboard cards, filters, pagination look, mobile responsiveness and the floating AI chat button.
 - **Amielle:** the test files `budget/test_*.py` and `budget/README_TESTS.md` (two commits, 28 and 29 April). The same author made two commits on 1 May that comment out and restore the Gemini client setup in `budget/views.py`.
 
-**Proof:** 303 tests pass in CI on every push (the badge above is that run: 303 tests, OK). The dashboard shows a six-month trend, a category breakdown and a month-end projection, as in the recording on seeded sample data.
+**Proof:** 306 tests pass in CI on every push (the badge above is that run). The dashboard shows a six-month trend, a category breakdown and a month-end projection, as in the recording on seeded sample data.
 
 The original deployment ran on a free-tier host, which suspended it in October 2026. The demo is the recording above plus the local run below.
 
@@ -26,7 +26,7 @@ You record income and expenses by category. The dashboard shows monthly totals, 
 
 ## What was hard
 
-- **Auth that cannot be skipped.** An account stays inactive until its emailed verification link is used. A daily job removes accounts whose email is still unconfirmed after 48 hours (while the dev server runs). Five wrong passwords lock that email's login for 15 minutes. Every query is filtered to the signed-in user's own records. Without Gmail credentials the emails print to the server terminal, so registration still works locally.
+- **Auth that cannot be skipped.** An account stays inactive until its emailed verification link is used. A daily job removes accounts whose email is still unconfirmed after 48 hours. It runs inside the server process (dev server or gunicorn), once at every start too because a free host can be asleep at 3:00, and `python manage.py purge_unactivated_users` runs it by hand or from a host's cron. Five wrong passwords lock that email's login for 15 minutes. Every query is filtered to the signed-in user's own records. Without Gmail credentials the emails print to the server terminal, so registration still works locally.
 - **An assistant that does not know your numbers.** It only forwards your question to the model. It does not read your transactions or budgets, so I did not claim personalised advice. It talks to Gemini by default, or to any OpenAI-compatible server through `LLM_BASE_URL` and `LLM_MODEL`. The recording used a local Ollama.
 - **Security.** Passwords use Django's default hashing. Nothing else is encrypted at field level.
 
@@ -59,7 +59,7 @@ The AI settings, email options and a short user guide are in [docs/SETUP.md](doc
 python manage.py test budget
 ```
 
-303 tests, all passing. GitHub Actions runs them on every push and pull request (`.github/workflows/ci.yml`, Python 3.13). It also runs `manage.py check` and a check that the migrations match the models. The badge at the top is that run.
+306 tests, all passing. GitHub Actions runs them on every push and pull request (`.github/workflows/ci.yml`, Python 3.13). It also runs `manage.py check` and a check that the migrations match the models. The badge at the top is that run.
 
 The suite was written in April 2025 and had drifted from the app. 103 of its 273 tests failed in October 2026. Fixing it also turned up real bugs, which are fixed and covered by tests:
 
